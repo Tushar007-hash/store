@@ -1,0 +1,5 @@
+node_modules/
+.env
+*.log
+my-project.zip
+.DS_Store
