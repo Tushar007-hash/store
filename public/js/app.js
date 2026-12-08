@@ -204,7 +204,7 @@ function initProduct() {
       <p class="tax">Inclusive of all taxes. Shipping calculated at checkout.</p>
       <p class="stock ${inStock ? "ok" : "out"}">${inStock ? (p.stock <= 5 ? `Only ${p.stock} left in stock` : "In stock") : "Sold out"}</p>
       ${inStock ? `<div class="buy"><div class="qty"><button id="minus" aria-label="Decrease">−</button><span id="q">1</span><button id="plus" aria-label="Increase">+</button></div>
-        <button class="btn" id="add">Add to cart</button></div>` : ""}
+        <button class="btn" id="add">Add to cart</button><button class="btn" id="buy-now">Buy Now</button></div>` : ""}
       <ul class="perks"><li>Extra 10% off when you pay online</li><li>Cash on delivery available</li><li>Dispatched in 3-5 working days</li></ul>
       ${p.description ? `<details open><summary>Description</summary><p>${esc(p.description)}</p></details>` : ""}
       ${(p.highlights || []).length ? `<details><summary>Highlights</summary><ul>${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul></details>` : ""}
@@ -220,7 +220,15 @@ function initProduct() {
     let q = 1;
     $("minus").onclick = () => { q = Math.max(1, q - 1); $("q").textContent = q; };
     $("plus").onclick = () => { q = Math.min(p.stock, q + 1); $("q").textContent = q; };
-    $("add").onclick = () => { addToCart(p.id, q); openDrawer(); };
+$("add").onclick = () => { addToCart(p.id, q); openDrawer(); };
+
+const buyNow = $("buy-now");
+if (buyNow) {
+  buyNow.onclick = () => {
+    addToCart(p.id, q);
+    window.location.href = "checkout.html";
+  };
+}
   }
 }
 
