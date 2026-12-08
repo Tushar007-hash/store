@@ -8,9 +8,10 @@ edit and delete products. Customers browse products, search, sort and use the ca
 ```
 Browser (HTML/CSS/JS in public/)  --->  Express API (server.js, routes/)  --->  MongoDB Atlas
                                           |- /api/products   products (anyone can read, only admin can change)
+                                          |- /api/orders     customers place orders, admin manages them
                                           |- /api/auth       admin login (bcrypt password check, JWT token)
 ```
-- `models/` Mongoose schemas (Product, Admin). Validation lives here.
+- `models/` Mongoose schemas (Product, Order, Admin). Validation lives here.
 - `routes/` the API endpoints. `middleware/auth.js` protects admin-only routes.
 - `public/` the website and admin panel. `public/js/db.js` calls the API.
 
@@ -35,6 +36,15 @@ Browser (HTML/CSS/JS in public/)  --->  Express API (server.js, routes/)  --->  
 5. Open http://localhost:3000 for the store and http://localhost:3000/admin/ for the admin panel.
    On the first start the admin account is created from `.env`.
 6. In the admin, click "add 33 sample products", or "Add product" to create your own.
+
+## Orders (Phase 3: Cash on Delivery)
+- Customers add items to the cart, click "Check out", fill in delivery details and place a COD order.
+- The server works out prices and totals itself from MongoDB (it never trusts prices sent from the browser),
+  takes the stock in one safe step, and saves the order with a number like `KZ-7H3K9P`.
+- Free shipping at or above the amount set in `config/shop.js` (default 499, otherwise 49).
+- Admin > Orders shows every order. Change an order's status (pending, confirmed, shipped, delivered, cancelled).
+  Cancelling gives the stock back. A COD order becomes "paid" when you mark it delivered.
+- Online payment (Razorpay) is the next phase.
 
 ## Product photos
 Photo uploads use Cloudinary from the browser. Cloud name and upload preset are in `public/js/config.js`

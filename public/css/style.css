@@ -182,3 +182,43 @@ details p, details ul { color: var(--muted); margin: .75rem 0 0; } details ul { 
 }
 @media (max-width: 520px) { .buy { position: sticky; bottom: 0; background: #fff; padding: .75rem 0; z-index: 5; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* checkout + confirmation */
+.page-title { font-size: clamp(2.2rem, 4vw, 3rem); margin-bottom: 1.25rem; }
+.empty-page { text-align: center; padding: 4rem 0; } .empty-page h1 { font-size: 2.4rem; margin-bottom: .5rem; } .empty-page .btn { margin-top: 1.25rem; }
+.notice { background: #fff4e0; border: 1px solid #ecd29a; padding: .8rem 1rem; border-radius: 2px; margin-bottom: 1rem; font-size: .93rem; }
+.co-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start; }
+.co-main { display: grid; gap: 1.25rem; }
+.co-card { border: 1px solid var(--line); border-radius: 4px; padding: 1.5rem; background: #fff; }
+.co-card h2 { font-size: 1.7rem; margin-bottom: 1rem; } .h2-gap { margin-top: 1.5rem; }
+.co-card.sticky { position: sticky; top: 150px; }
+.f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.f-grid .full { grid-column: 1 / -1; }
+.co-card label { display: grid; gap: .3rem; font-weight: 500; font-size: .92rem; }
+.co-card small { color: var(--muted); font-weight: 400; }
+.co-card input, .co-card select, .co-card textarea { border: 1px solid var(--line); border-radius: 2px; padding: .7rem .8rem; background: #fff; width: 100%; font-weight: 400; }
+.co-card input:focus, .co-card select:focus, .co-card textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.pay-opt { display: flex !important; gap: .8rem; align-items: flex-start; border: 1px solid var(--line); border-radius: 2px; padding: .9rem 1rem; margin-bottom: .6rem; cursor: pointer; }
+.pay-opt input { width: auto !important; margin-top: .3rem; accent-color: var(--accent); }
+.pay-opt span { display: grid; } .pay-opt small { font-size: .85rem; }
+.pay-opt.on { border-color: var(--accent); background: #f2f7f4; } .pay-opt.off { opacity: .55; cursor: not-allowed; }
+.s-lines { display: grid; gap: .9rem; margin-bottom: 1rem; }
+.s-line { display: flex; gap: .8rem; align-items: center; }
+.s-img { position: relative; width: 56px; flex: none; } .s-img img { width: 56px; aspect-ratio: 4/5; object-fit: cover; border-radius: 2px; background: var(--stone); }
+.s-img span { position: absolute; top: -6px; right: -6px; background: var(--ink); color: #fff; font-size: .72rem; min-width: 1.3rem; height: 1.3rem; border-radius: 99px; display: grid; place-items: center; }
+.s-name { flex: 1; font-size: .93rem; line-height: 1.35; } .s-price { font-weight: 500; }
+.co-card .row { padding: .3rem 0; } .co-card .row.total { border-top: 1px solid var(--line); margin-top: .6rem; padding-top: .8rem; font-size: 1.2rem; }
+.co-card .btn { margin-top: 1rem; } .center-note { text-align: center; margin-top: 1.25rem; } .co-card .note { margin: .4rem 0 0; }
+.err { color: var(--sale); min-height: 1.4em; margin: .6rem 0 0; font-size: .92rem; }
+.done { text-align: center; padding: 1rem 0 2rem; } .done h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+.tick { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 2rem; display: grid; place-items: center; margin: 0 auto 1rem; }
+.onum { display: inline-block; margin-top: 1rem; padding: .7rem 1.4rem; border: 1px dashed var(--accent); border-radius: 2px; background: #f2f7f4; }
+.onum b { font-size: 1.3rem; letter-spacing: .06em; margin-left: .4rem; }
+.steps { padding-left: 1.2rem; color: var(--muted); display: grid; gap: .4rem; margin: 0; }
+@media (max-width: 860px) { .co-grid { grid-template-columns: 1fr; } .co-card.sticky { position: static; } .f-grid { grid-template-columns: 1fr; } }
+
+/* the hidden attribute must always win (keeps the empty-cart badge from showing "0") */
+[hidden] { display: none !important; }
+
+.co-card input, .co-card select, .co-card textarea { font: inherit; }
+.co-card label > small, .co-card label > span small { display: inline; }

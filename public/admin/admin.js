@@ -25,7 +25,9 @@ async function api(path, opts = {}) {
   return data;
 }
 
-if (document.body.dataset.page === "login") initLogin();
+const PAGE = document.body.dataset.page;
+if (PAGE === "login") initLogin();
+else if (PAGE === "orders") initOrders();
 else initDashboard();
 
 /* ---------- Login ---------- */
@@ -186,4 +188,73 @@ function toast(msg) {
   if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
   t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+/* ---------- Orders ---------- */
+let ORDERS = [], orderTab = "all";
+const STATUS_LIST = ["pending", "confirmed", "shipped", "delivered", "cancelled"];
+const PAY_LIST = ["pending", "paid", "failed"];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const when = d => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+function initOrders() {
+  if (!getToken()) return location.replace("login.html");
+  api("/auth/me").then(me => { $("who").textContent = me.email; loadOrders(); }).catch(() => {});
+  $("logout").onclick = () => { sessionStorage.removeItem(TOKEN_KEY); location.replace("login.html"); };
+  $("odlg").addEventListener("click", e => { if (e.target === $("odlg")) $("odlg").close(); });
+}
+
+async function loadOrders() {
+  try { ORDERS = await api("/orders"); $("notice").innerHTML = ""; }
+  catch (e) { ORDERS = []; $("notice").innerHTML = `<div class="setup-warn">Could not load orders: ${esc(e.message)}</div>`; }
+  renderOrders();
+}
+
+function renderOrders() {
+  const count = s => s === "all" ? ORDERS.length : ORDERS.filter(o => o.orderStatus === s).length;
+  $("tabs").innerHTML = ["all", ...STATUS_LIST].map(s =>
+    `<button class="tab ${orderTab === s ? "on" : ""}" data-t="${s}">${cap(s)} <span>${count(s)}</span></button>`).join("");
+  $("tabs").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { orderTab = b.dataset.t; renderOrders(); });
+
+  const list = ORDERS.filter(o => orderTab === "all" || o.orderStatus === orderTab);
+  $("rows").innerHTML = list.map(o => `<tr>
+    <td><b>${esc(o.orderNumber)}</b><div class="muted small">${when(o.createdAt)}</div></td>
+    <td>${esc(o.customer.name)}<div class="muted small">${esc(o.customer.phone)} · ${esc(o.customer.city)}</div></td>
+    <td>${money(o.total)}<div class="muted small">${o.items.reduce((n, i) => n + i.qty, 0)} item(s)</div></td>
+    <td>${o.paymentMethod}<div><span class="badge-s pay-${o.paymentStatus}">${cap(o.paymentStatus)}</span></div></td>
+    <td><select class="st st-${o.orderStatus}" data-s="${o.id}" aria-label="Order status">${STATUS_LIST.map(s => `<option value="${s}" ${s === o.orderStatus ? "selected" : ""}>${cap(s)}</option>`).join("")}</select></td>
+    <td><button class="link-btn" data-v="${o.id}">Details</button></td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty-row">${ORDERS.length ? "No orders with this status." : "No orders yet. They will appear here when customers check out."}</td></tr>`;
+  $("rows").querySelectorAll("[data-s]").forEach(sel => sel.onchange = () => changeStatus(sel.dataset.s, { orderStatus: sel.value }));
+  $("rows").querySelectorAll("[data-v]").forEach(b => b.onclick = () => showOrder(b.dataset.v));
+}
+
+async function changeStatus(id, patch) {
+  try {
+    const updated = await api("/orders/" + id, { method: "PATCH", body: JSON.stringify(patch) });
+    ORDERS = ORDERS.map(o => o.id === id ? updated : o);
+    toast("Order updated");
+  } catch (e) { alert(e.message); }
+  renderOrders();
+  if ($("odlg").open) showOrder(id);
+}
+
+function showOrder(id) {
+  const o = ORDERS.find(x => x.id === id), c = o.customer;
+  $("od").innerHTML = `
+    <div class="dlg-head"><h2>${esc(o.orderNumber)}</h2><button class="link-btn" id="od-x">Close</button></div>
+    <p class="muted small">Placed ${when(o.createdAt)}</p>
+    <div class="od-grid">
+      <div><h3>Customer</h3><p>${esc(c.name)}<br><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>${c.email ? `<br>${esc(c.email)}` : ""}</p>
+        <h3>Deliver to</h3><p>${esc(c.address)}<br>${esc(c.city)}, ${esc(c.state)} ${esc(c.pincode)}</p>
+        ${o.note ? `<h3>Customer note</h3><p>${esc(o.note)}</p>` : ""}</div>
+      <div><h3>Items</h3>${o.items.map(i => `<div class="od-line"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
+        <div class="od-line"><span>Shipping</span><span>${o.shipping ? money(o.shipping) : "Free"}</span></div>
+        <div class="od-line od-total"><span>Total (${o.paymentMethod})</span><span>${money(o.total)}</span></div>
+        <h3>Payment status</h3>
+        <select id="od-pay">${PAY_LIST.map(s => `<option value="${s}" ${s === o.paymentStatus ? "selected" : ""}>${cap(s)}</option>`).join("")}</select></div>
+    </div>`;
+  $("od-x").onclick = () => $("odlg").close();
+  $("od-pay").onchange = e => changeStatus(id, { paymentStatus: e.target.value });
+  if (!$("odlg").open) $("odlg").showModal();
 }

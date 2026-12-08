@@ -107,7 +107,7 @@ function renderDrawer() {
   root.querySelectorAll("[data-m]").forEach(b => b.onclick = () => setQty(b.dataset.m, qtyOf(b.dataset.m) - 1));
   root.querySelectorAll("[data-p]").forEach(b => b.onclick = () => setQty(b.dataset.p, qtyOf(b.dataset.p) + 1));
   root.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => removeFromCart(b.dataset.rm));
-  if ($("checkout")) $("checkout").onclick = () => toast("Checkout is built in Phase 3");
+  if ($("checkout")) $("checkout").onclick = () => { location.href = "checkout.html"; };
 }
 
 function toast(msg) {
@@ -232,4 +232,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (page === "home") initHome();
   if (page === "collection") initCollection();
   if (page === "product") initProduct();
+  if (page === "checkout") initCheckout();
+  if (page === "confirmation") initConfirmation();
 });
